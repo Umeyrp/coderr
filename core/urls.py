@@ -21,16 +21,16 @@ from django.urls import path, include
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("auth_app.api.urls")),
-    path(
-        "api/profile/",
-    ),
-    path(
-        "api/offers/",
-    ),
-    path(
-        "api/orders/",
-    ),
-    path(
-        "api/reviews/",
-    ),
+    # path(
+    #     "api/profile/",
+    # ),
+    # path(
+    #     "api/offers/",
+    # ),
+    # path(
+    #     "api/orders/",
+    # ),
+    # path(
+    #     "api/reviews/",
+    # ),
 ]
