@@ -2,6 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import authenticate
+from profile_app.models import Profile
 
 User = get_user_model()
 
@@ -45,9 +46,12 @@ class RegistrationSerializer(serializers.ModelSerializer):
             username=validated_data["username"],
             email=validated_data["email"],
             type=type,
-        )
+        )        
         user.set_password(validated_data["password"])
         user.save()
+
+        Profile.objects.create(user=user)
+
         return user
 
 

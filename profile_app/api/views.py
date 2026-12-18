@@ -1,0 +1,25 @@
+from rest_framework.generics import RetrieveUpdateAPIView, ListAPIView
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from .serializers import ProfileSerializer, ProfileUserTypeListSerializer
+from profile_app.models import Profile
+from rest_framework.response import Response
+
+
+class ProfileRetrieveUpdate(RetrieveUpdateAPIView):
+    queryset = Profile.objects.select_related("user")
+    serializer_class = ProfileSerializer
+    permission_classes = [IsAuthenticated]
+    lookup_field = "user__id"
+    lookup_url_kwarg = "pk"
+
+
+class ProfileBusinessList(ListAPIView):
+    queryset = Profile.objects.select_related("user").filter(user__type="business")
+    serializer_class = ProfileUserTypeListSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class ProfileCustomerList(ListAPIView):
+    queryset = Profile.objects.select_related("user").filter(user__type="customer")
+    serializer_class = ProfileUserTypeListSerializer
+    permission_classes = [IsAuthenticated]
