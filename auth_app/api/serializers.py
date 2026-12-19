@@ -10,7 +10,8 @@ User = get_user_model()
 class RegistrationSerializer(serializers.ModelSerializer):
     """Validate registration data and create a user with a hashed password."""
 
-    type = serializers.CharField(max_length=150)
+    TYPE_CHOICES = [("customer", "Customer"), ("business", "Business")]
+    type = serializers.ChoiceField(choices=TYPE_CHOICES)
     repeated_password = serializers.CharField(write_only=True)
 
     class Meta:
@@ -46,7 +47,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
             username=validated_data["username"],
             email=validated_data["email"],
             type=type,
-        )        
+        )
         user.set_password(validated_data["password"])
         user.save()
 
