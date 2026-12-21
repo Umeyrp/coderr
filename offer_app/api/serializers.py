@@ -1,6 +1,9 @@
 from django.db import transaction
 from rest_framework import serializers
 from offer_app.models import Offer, OfferDetail
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 
 class OfferDetailSerializer(serializers.ModelSerializer):
@@ -18,9 +21,29 @@ class OfferDetailSerializer(serializers.ModelSerializer):
         read_only_fields = ["id"]
 
 
+class OfferDetailSerializerUrl(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OfferDetail
+        fields = ["id", "url"]
+
+    def get_url(self, obj):
+        return f"/offerdetails/{obj.id}/"
+
+
+class UserDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["first_name", "last_name", "username"]
+
+
 class OfferSerializer(serializers.ModelSerializer):
-    details = OfferDetailSerializer(many=True)
+    details = OfferDetailSerializerUrl(many=True)
     user = serializers.IntegerField(source="user.id", read_only=True)
+    min_price = serializers.IntegerField()
+    min_delivery_time = serializers.IntegerField()
+    user_details = UserDetailSerializer(source="user", read_only=True)
 
     class Meta:
         model = Offer
@@ -33,6 +56,9 @@ class OfferSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "details",
+            "min_price",
+            "min_delivery_time",
+            "user_details",
         ]
         read_only_fields = ["id", "user", "created_at", "updated_at"]
 
@@ -47,7 +73,10 @@ class OfferSerializer(serializers.ModelSerializer):
 
 
 class OfferCreateSerializer(OfferSerializer):
-    class Meta(OfferSerializer.Meta):
+    details = OfferDetailSerializer(many=True)
+
+    class Meta:
+        model = Offer
         fields = [
             "id",
             "title",
