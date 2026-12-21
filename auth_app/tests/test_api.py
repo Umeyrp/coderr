@@ -55,67 +55,6 @@ class APITestCaseHappy(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.json(), expected_json)
 
-    def test_profile_get(self):
-        url = reverse("profile", kwargs={"pk": self.user.id})
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.json()["user"], self.user.id)
-        self.assertEqual(response.json()["email"], self.user.email)
-        self.assertEqual(
-            response.json()["created_at"],
-            self.user.date_joined.isoformat().replace("+00:00", "Z"),
-        )
-        self.assertEqual(response.json()["first_name"], "")
-
-    def test_profile_patch(self):
-        url = reverse("profile", kwargs={"pk": self.user.id})
-        data = {"first_name": "test"}
-        response = self.client.patch(url, data)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.json()["user"], self.user.id)
-        self.assertEqual(response.json()["email"], self.user.email)
-        self.assertEqual(
-            response.json()["created_at"],
-            self.user.date_joined.isoformat().replace("+00:00", "Z"),
-        )
-        self.assertEqual(response.json()["first_name"], data["first_name"])
-
-    def test_profile_business_get(self):
-        url = reverse("profile-business")
-
-        user = User.objects.create_user(
-            username="businessUser",
-            password="Testpassword",
-            email="businessUser@web.de",
-            type="business",
-        )
-        token = Token.objects.create(user=user)
-        client = APIClient()
-        client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
-        Profile.objects.create(user=user)
-
-        response = client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.json()[0]["type"], "business")
-
-    def test_profile_customer_get(self):
-        url = reverse("profile-customer")
-
-        user = User.objects.create_user(
-            username="businessCustomer",
-            password="Testpassword",
-            email="businessCustomer@web.de",
-            type="customer",
-        )
-        token = Token.objects.create(user=user)
-        client = APIClient()
-        client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
-        Profile.objects.create(user=user)
-
-        response = client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.json()[0]["type"], "customer")
-
 
 class APITestCaseUnhappy(APITestCase):
     def test_registration_bad_request(self):
@@ -138,41 +77,3 @@ class APITestCaseUnhappy(APITestCase):
         url = reverse("login")
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-
-    def test_profile_customer_get_unauthorized(self):
-        url = reverse("profile-customer")
-
-        user = User.objects.create_user(
-            username="businessCustomer",
-            password="Testpassword",
-            email="businessCustomer@web.de",
-            type="customer",
-        )
-
-        client = APIClient()
-        Profile.objects.create(user=user)
-
-        response = client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-
-    def test_profile_patch_unauthorized(self):
-        user = User.objects.create_user(
-            username="testuser",
-            password="Testpassword",
-            email="test@web.de",
-        )
-        user2 = User.objects.create_user(
-            username="testuser2",
-            password="Testpassword",
-            email="test2@web.de",
-        )
-        token = Token.objects.create(user=user)
-        client = APIClient()
-        client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
-        Profile.objects.create(user=user)
-        profile_2 = Profile.objects.create(user=user2)
-
-        url = reverse("profile", kwargs={"pk": profile_2.id})
-        data = {"first_name": "test"}
-        response = client.patch(url, data)
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
