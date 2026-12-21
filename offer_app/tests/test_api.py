@@ -79,7 +79,7 @@ class APITestCaseHappy(APITestCase):
         response = self.client.post(url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_offer_list_id(self):
+    def test_offer_retrieve(self):
         url = reverse("offer-retrieve-update-delete", kwargs={"pk": self.user.id})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
