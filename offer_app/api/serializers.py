@@ -32,6 +32,18 @@ class OfferDetailSerializerUrl(serializers.ModelSerializer):
         return f"/offerdetails/{obj.id}/"
 
 
+class OfferDetailSerializerUrlRetrieve(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = OfferDetail
+        fields = ["id", "url"]
+
+    def get_url(self, obj):
+        request = self.context.get("request")
+        return request.build_absolute_uri(f"/api/offerdetails/{obj.id}/")
+
+
 class UserDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
@@ -41,8 +53,8 @@ class UserDetailSerializer(serializers.ModelSerializer):
 class OfferSerializer(serializers.ModelSerializer):
     details = OfferDetailSerializerUrl(many=True)
     user = serializers.IntegerField(source="user.id", read_only=True)
-    min_price = serializers.IntegerField()
-    min_delivery_time = serializers.IntegerField()
+    min_price = serializers.IntegerField(read_only=True)
+    min_delivery_time = serializers.IntegerField(read_only=True)
     user_details = UserDetailSerializer(source="user", read_only=True)
 
     class Meta:
@@ -62,6 +74,20 @@ class OfferSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "user", "created_at", "updated_at"]
 
+
+class OfferCreateSerializer(serializers.ModelSerializer):
+    details = OfferDetailSerializer(many=True)
+
+    class Meta(OfferSerializer.Meta):
+        fields = [
+            "id",
+            "title",
+            "image",
+            "description",
+            "details",
+        ]
+        read_only_fields = ["id"]
+
     def create(self, validated_data):
         details_data = validated_data.pop("details")
         offer = Offer.objects.create(**validated_data)
@@ -72,16 +98,20 @@ class OfferSerializer(serializers.ModelSerializer):
         return offer
 
 
-class OfferCreateSerializer(OfferSerializer):
-    details = OfferDetailSerializer(many=True)
+class OfferSerializerRetrieve(OfferSerializer):
+    details = OfferDetailSerializerUrlRetrieve(many=True)
+    user_details = None
 
-    class Meta:
-        model = Offer
+    class Meta(OfferSerializer.Meta):
         fields = [
             "id",
+            "user",
             "title",
             "image",
             "description",
+            "created_at",
+            "updated_at",
             "details",
+            "min_price",
+            "min_delivery_time",
         ]
-        read_only_fields = ["id"]
