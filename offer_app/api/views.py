@@ -8,12 +8,27 @@ from .serializers import (
     OfferSerializerRetrieve,
 )
 from django.db.models import Min
+from django_filters.rest_framework import DjangoFilterBackend
+from .filters import OfferFilter
+from .pagination import OfferPagination
+from rest_framework.filters import OrderingFilter, SearchFilter
 
 
 class OfferListCreateView(ListCreateAPIView):
     queryset = Offer.objects.select_related("user").prefetch_related("details")
     serializer_class = OfferSerializer
     permission_classes = [IsAuthenticated, IsBusinessUser]
+    pagination_class = OfferPagination
+
+    filter_backends = [
+        DjangoFilterBackend,
+        OrderingFilter,
+        SearchFilter,
+    ]
+    filterset_class = OfferFilter
+
+    ordering_fields = ["updated_at", "min_price"]
+    search_fields = ["title", "description"]
 
     def get_queryset(self):
         return (
