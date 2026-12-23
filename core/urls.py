@@ -24,9 +24,7 @@ urlpatterns = [
     path("api/profile/", include("profile_app.api.urls")),
     path("api/offers/", include("offer_app.api.urls")),
     path("api/offerdetails/", include("offer_app.api.detail_urls")),
-    # path(
-    #     "api/orders/",
-    # ),
+    path("api/orders/", include("order_app.api.urls")),
     # path(
     #     "api/reviews/",
     # ),
