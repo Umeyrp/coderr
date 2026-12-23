@@ -19,7 +19,6 @@ class OfferDetailSerializer(serializers.ModelSerializer):
             "features",
             "offer_type",
         ]
-        read_only_fields = ["id"]
 
 
 class OfferDetailSerializerUrl(serializers.ModelSerializer):
@@ -39,7 +38,6 @@ class OfferDetailSerializerUrlRetrieve(serializers.ModelSerializer):
     class Meta:
         model = OfferDetail
         fields = ["id", "url"]
-        read_only_fields = ["id", "url"]
 
     def get_url(self, obj):
         request = self.context.get("request")
@@ -76,7 +74,7 @@ class OfferSerializer(serializers.ModelSerializer):
             "min_delivery_time",
             "user_details",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["created_at", "updated_at"]
 
 
 class OfferPatchSerializer(OfferSerializer):
@@ -118,7 +116,6 @@ class OfferCreateSerializer(serializers.ModelSerializer):
             "description",
             "details",
         ]
-        read_only_fields = ["id"]
 
     def create(self, validated_data):
         details_data = validated_data.pop("details")
