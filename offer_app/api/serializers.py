@@ -2,6 +2,7 @@ from django.db import transaction
 from rest_framework import serializers
 from offer_app.models import Offer, OfferDetail
 from django.contrib.auth import get_user_model
+from profile_app.models import Profile
 
 User = get_user_model()
 
@@ -38,6 +39,7 @@ class OfferDetailSerializerUrlRetrieve(serializers.ModelSerializer):
     class Meta:
         model = OfferDetail
         fields = ["id", "url"]
+        read_only_fields = ["id", "url"]
 
     def get_url(self, obj):
         request = self.context.get("request")
@@ -45,8 +47,10 @@ class OfferDetailSerializerUrlRetrieve(serializers.ModelSerializer):
 
 
 class UserDetailSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source="user", read_only=True)
+
     class Meta:
-        model = User
+        model = Profile
         fields = ["first_name", "last_name", "username"]
 
 
@@ -55,7 +59,7 @@ class OfferSerializer(serializers.ModelSerializer):
     user = serializers.IntegerField(source="user.id", read_only=True)
     min_price = serializers.IntegerField(read_only=True)
     min_delivery_time = serializers.IntegerField(read_only=True)
-    user_details = UserDetailSerializer(source="user", read_only=True)
+    user_details = UserDetailSerializer(source="user.profile", read_only=True)
 
     class Meta:
         model = Offer
@@ -72,7 +76,35 @@ class OfferSerializer(serializers.ModelSerializer):
             "min_delivery_time",
             "user_details",
         ]
-        read_only_fields = ["id", "user", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+
+class OfferPatchSerializer(OfferSerializer):
+    details = OfferDetailSerializer(many=True, required=False)
+
+    class Meta(OfferSerializer.Meta):
+        fields = [
+            "id",
+            "title",
+            "image",
+            "description",
+            "details",
+        ]
+
+    def update(self, instance, validated_data):
+        details_data = validated_data.pop("details", [])
+
+        instance = super().update(instance, validated_data)
+
+        for data in details_data:
+            detail = instance.details.get(offer_type=data["offer_type"])
+
+            for key, value in data.items():
+                setattr(detail, key, value)
+
+            detail.save()
+
+        return instance
 
 
 class OfferCreateSerializer(serializers.ModelSerializer):
@@ -99,7 +131,7 @@ class OfferCreateSerializer(serializers.ModelSerializer):
 
 
 class OfferSerializerRetrieve(OfferSerializer):
-    details = OfferDetailSerializerUrlRetrieve(many=True)
+    details = OfferDetailSerializerUrlRetrieve(many=True, read_only=True)
     user_details = None
 
     class Meta(OfferSerializer.Meta):

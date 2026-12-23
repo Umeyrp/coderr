@@ -23,6 +23,7 @@ urlpatterns = [
     path("api/", include("auth_app.api.urls")),
     path("api/profile/", include("profile_app.api.urls")),
     path("api/offers/", include("offer_app.api.urls")),
+    path("api/offerdetails/", include("offer_app.api.detail_urls")),
     # path(
     #     "api/orders/",
     # ),

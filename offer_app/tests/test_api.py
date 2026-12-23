@@ -80,10 +80,149 @@ class APITestCaseHappy(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_offer_retrieve(self):
-        url = reverse("offer-retrieve-update-delete", kwargs={"pk": self.user.id})
+        url = reverse("offer-retrieve-update-delete", kwargs={"pk": self.offer.id})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_offer_patch(self):
+        url = reverse("offer-retrieve-update-delete", kwargs={"pk": self.offer.id})
+        data = {
+            "title": "Updated Grafikdesign-Paket",
+            "details": [
+                {
+                    "title": "Basic Design Updated",
+                    "revisions": 3,
+                    "delivery_time_in_days": 6,
+                    "price": 120,
+                    "features": ["Logo Design", "Flyer"],
+                    "offer_type": "basic",
+                }
+            ],
+        }
+        response = self.client.patch(url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.offer.refresh_from_db()
+        detail = self.offer.details.get(offer_type="basic")
+
+        self.assertEqual(self.offer.title, "Updated Grafikdesign-Paket")
+        self.assertEqual(detail.title, "Basic Design Updated")
+        self.assertEqual(detail.price, 120)
+
+    def test_offerdetail_retrieve(self):
+        detail = self.offer.details.first()
+
+        url = reverse("offerdetail-retrieve", kwargs={"pk": detail.id})
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["id"], detail.id)
+        self.assertEqual(response.data["title"], "Basic Design")
+
 
 class APITestCaseUnhappy(APITestCase):
-    pass
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="testuser",
+            password="Testpassword",
+            email="test@web.de",
+            type="business",
+        )
+
+        self.other_user = User.objects.create_user(
+            username="otheruser",
+            password="Testpassword",
+            email="other@web.de",
+            type="business",
+        )
+
+        self.token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + self.token.key)
+
+        Profile.objects.create(user=self.user)
+
+        self.offer = Offer.objects.create(
+            user=self.user,
+            title="Grafikdesign-Paket",
+            description="Ein umfassendes Grafikdesign-Paket.",
+        )
+
+        OfferDetail.objects.create(
+            offer=self.offer,
+            title="Basic Design",
+            revisions=2,
+            delivery_time_in_days=5,
+            price=100,
+            features=["Logo Design"],
+            offer_type="basic",
+        )
+
+    def test_offer_list_unauthenticated(self):
+        self.client.credentials()
+
+        url = reverse("offer-list-create")
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_offer_create_unauthenticated(self):
+        self.client.credentials()
+
+        url = reverse("offer-list-create")
+        response = self.client.post(url, {}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_offer_retrieve_not_found(self):
+        url = reverse("offer-retrieve-update-delete", kwargs={"pk": 999})
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_offer_patch_unauthenticated(self):
+        self.client.credentials()
+
+        url = reverse("offer-retrieve-update-delete", kwargs={"pk": self.offer.id})
+        response = self.client.patch(url, {"title": "Updated"})
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_offer_patch_not_owner(self):
+        other_token = Token.objects.create(user=self.other_user)
+
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + other_token.key)
+
+        url = reverse("offer-retrieve-update-delete", kwargs={"pk": self.offer.id})
+        response = self.client.patch(url, {"title": "Updated"}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_offer_patch_not_found(self):
+        url = reverse("offer-retrieve-update-delete", kwargs={"pk": 999})
+        response = self.client.patch(url, {"title": "Updated"}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_offer_patch_invalid_data(self):
+        url = reverse("offer-retrieve-update-delete", kwargs={"pk": self.offer.id})
+        response = self.client.patch(url, {"title": ""}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_offerdetail_retrieve_unauthenticated(self):
+        self.client.credentials()
+
+        detail = self.offer.details.first()
+
+        url = reverse("offerdetail-retrieve", kwargs={"pk": detail.id})
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_offerdetail_retrieve_not_found(self):
+        url = reverse("offerdetail-retrieve", kwargs={"pk": 999})
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)

@@ -1,5 +1,5 @@
 from rest_framework.generics import RetrieveUpdateAPIView, ListAPIView
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from .serializers import ProfileSerializer, ProfileUserTypeListSerializer
 from profile_app.models import Profile
 from rest_framework.response import Response

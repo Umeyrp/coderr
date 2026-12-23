@@ -1,11 +1,17 @@
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.generics import (
+    ListCreateAPIView,
+    RetrieveUpdateDestroyAPIView,
+    RetrieveAPIView,
+)
 from rest_framework.permissions import IsAuthenticated
-from .permissions import IsBusinessUser
-from offer_app.models import Offer
+from .permissions import IsBusinessUser, IsOfferOwner
+from offer_app.models import Offer, OfferDetail
 from .serializers import (
     OfferSerializer,
     OfferCreateSerializer,
+    OfferDetailSerializer,
     OfferSerializerRetrieve,
+    OfferPatchSerializer,
 )
 from django.db.models import Min
 from django_filters.rest_framework import DjangoFilterBackend
@@ -15,7 +21,6 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 
 
 class OfferListCreateView(ListCreateAPIView):
-    queryset = Offer.objects.select_related("user").prefetch_related("details")
     serializer_class = OfferSerializer
     permission_classes = [IsAuthenticated, IsBusinessUser]
     pagination_class = OfferPagination
@@ -51,7 +56,7 @@ class OfferListCreateView(ListCreateAPIView):
 
 class OfferRetrieveUpdateDeleteView(RetrieveUpdateDestroyAPIView):
     serializer_class = OfferSerializerRetrieve
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsOfferOwner]
 
     def get_queryset(self):
         return (
@@ -62,3 +67,15 @@ class OfferRetrieveUpdateDeleteView(RetrieveUpdateDestroyAPIView):
                 min_delivery_time=Min("details__delivery_time_in_days"),
             )
         )
+
+    def get_serializer_class(self):
+        if self.request.method == "PATCH":
+            return OfferPatchSerializer
+
+        return OfferSerializer
+
+
+class OfferDetailRetrieveView(RetrieveAPIView):
+    queryset = OfferDetail.objects.all()
+    serializer_class = OfferDetailSerializer
+    permission_classes = [IsAuthenticated]

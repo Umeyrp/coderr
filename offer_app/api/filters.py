@@ -9,11 +9,11 @@ class OfferFilter(django_filters.FilterSet):
     )
     min_price = django_filters.NumberFilter(
         field_name="min_price",
-        lookup_expr="gte",
+        lookup_expr="exact",
     )
     max_delivery_time = django_filters.NumberFilter(
         field_name="min_delivery_time",
-        lookup_expr="lte",
+        lookup_expr="exact",
     )
 
     class Meta:
