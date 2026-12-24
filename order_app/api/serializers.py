@@ -44,4 +44,26 @@ class OrderSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
-    read_only_fields = ["created_at", "updated_at", "status"]
+        read_only_fields = ["created_at", "updated_at", "status"]
+
+
+class OrderStatusUpdateSerializer(OrderSerializer):
+    class Meta:
+        model = Order
+        fields = [
+            "offer_detail_id",
+            "id",
+            "customer_user",
+            "business_user",
+            "title",
+            "revisions",
+            "delivery_time_in_days",
+            "price",
+            "features",
+            "offer_type",
+            "status",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = ["created_at", "updated_at"]

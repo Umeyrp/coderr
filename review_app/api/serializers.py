@@ -1,0 +1,25 @@
+from rest_framework import serializers
+from review_app.models import Review
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    business_user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.filter(type="business")
+    )
+    reviewer = serializers.IntegerField(source="reviewer.id", read_only=True)
+
+    class Meta:
+        model = Review
+        fields = [
+            "id",
+            "business_user",
+            "reviewer",
+            "rating",
+            "description",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["created_at", "updated_at"]

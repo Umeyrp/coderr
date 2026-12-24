@@ -17,15 +17,29 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from order_app.api.views import OrderCompletedCount, OrderInProgressCount
+from offer_app.api.views import OfferDetailRetrieveView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("auth_app.api.urls")),
     path("api/profile/", include("profile_app.api.urls")),
     path("api/offers/", include("offer_app.api.urls")),
-    path("api/offerdetails/", include("offer_app.api.detail_urls")),
     path("api/orders/", include("order_app.api.urls")),
-    # path(
-    #     "api/reviews/",
-    # ),
+    path(
+        "api/offerdetails/<int:pk>/",
+        OfferDetailRetrieveView.as_view(),
+        name="offerdetail-retrieve",
+    ),
+    path(
+        "api/completed-order-count/<int:business_user_id>/",
+        OrderCompletedCount.as_view(),
+        name="order-completed-count-business",
+    ),
+    path(
+        "api/order-count/<int:business_user_id>/",
+        OrderInProgressCount.as_view(),
+        name="order-completed-count-business",
+    ),
+    path("api/reviews/", include("review_app.api.urls")),
 ]
