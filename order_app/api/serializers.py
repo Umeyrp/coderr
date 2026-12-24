@@ -13,7 +13,7 @@ class OrderSerializer(serializers.ModelSerializer):
     )
     customer_user = serializers.IntegerField(source="customer_user.id", read_only=True)
     business_user = serializers.IntegerField(
-        source="offer_detail.user.id", read_only=True
+        source="offer_detail.offer.user.id", read_only=True
     )
     title = serializers.CharField(source="offer_detail.title", read_only=True)
     revisions = serializers.IntegerField(
