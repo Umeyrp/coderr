@@ -44,7 +44,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
-        read_only_fields = ["created_at", "updated_at", "status"]
+        read_only_fields = ["status"]
 
 
 class OrderStatusUpdateSerializer(OrderSerializer):
@@ -65,5 +65,3 @@ class OrderStatusUpdateSerializer(OrderSerializer):
             "created_at",
             "updated_at",
         ]
-
-        read_only_fields = ["created_at", "updated_at"]

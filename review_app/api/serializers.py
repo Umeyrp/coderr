@@ -22,4 +22,8 @@ class ReviewSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["created_at", "updated_at"]
+
+
+class ReviewUpdateSerializer(serializers.ModelSerializer):
+    class Meta(ReviewSerializer.Meta):
+        read_only_fields = ["reviewer", "business_user"]

@@ -74,7 +74,6 @@ class OfferSerializer(serializers.ModelSerializer):
             "min_delivery_time",
             "user_details",
         ]
-        read_only_fields = ["created_at", "updated_at"]
 
 
 class OfferPatchSerializer(OfferSerializer):

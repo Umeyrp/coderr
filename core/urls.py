@@ -19,6 +19,7 @@ from django.contrib import admin
 from django.urls import path, include
 from order_app.api.views import OrderCompletedCount, OrderInProgressCount
 from offer_app.api.views import OfferDetailRetrieveView
+from .views import BaseInfoView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -42,4 +43,5 @@ urlpatterns = [
         name="order-completed-count-business",
     ),
     path("api/reviews/", include("review_app.api.urls")),
+    path("api/base-info/", BaseInfoView.as_view(), name="base-info"),
 ]
