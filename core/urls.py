@@ -20,11 +20,18 @@ from django.urls import path, include
 from order_app.api.views import OrderCompletedCount, OrderInProgressCount
 from offer_app.api.views import OfferDetailRetrieveView
 from .views import BaseInfoView
+from profile_app.api.views import ProfileBusinessList, ProfileCustomerList
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("auth_app.api.urls")),
     path("api/profile/", include("profile_app.api.urls")),
+    path(
+        "api/profiles/business/", ProfileBusinessList.as_view(), name="profile-business"
+    ),
+    path(
+        "api/profiles/customer/", ProfileCustomerList.as_view(), name="profile-customer"
+    ),
     path("api/offers/", include("offer_app.api.urls")),
     path("api/orders/", include("order_app.api.urls")),
     path(
