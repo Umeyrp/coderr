@@ -80,14 +80,14 @@ class APITestCaseHappy(APITestCase):
         )
         self.authenticate(self.business_user)
         url = reverse(
-            "order-count-business",
+            "order-completed-count-business",
             kwargs={"business_user_id": self.business_user.id},
         )
 
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data, {"order_count": 1})
+        self.assertEqual(response.data, {"completed_order_count": 1})
 
 
 class APITestCaseUnhappy(APITestCase):
@@ -171,7 +171,7 @@ class APITestCaseUnhappy(APITestCase):
 
     def test_business_order_count_unauthenticated(self):
         url = reverse(
-            "order-count-business",
+            "order-completed-count-business",
             kwargs={"business_user_id": self.business_user.id},
         )
 

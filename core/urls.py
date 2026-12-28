@@ -40,7 +40,7 @@ urlpatterns = [
     path(
         "api/order-count/<int:business_user_id>/",
         OrderInProgressCount.as_view(),
-        name="order-completed-count-business",
+        name="order-in-progress-count-business",
     ),
     path("api/reviews/", include("review_app.api.urls")),
     path("api/base-info/", BaseInfoView.as_view(), name="base-info"),
