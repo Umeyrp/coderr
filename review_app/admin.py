@@ -1,3 +1,18 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Review
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("reviewer", "business_user", "rating", "created_at")
+    list_filter = ("rating", "created_at")
+    search_fields = (
+        "reviewer__username",
+        "reviewer__email",
+        "business_user__username",
+        "business_user__email",
+        "description",
+    )
+    autocomplete_fields = ("reviewer", "business_user")
+    readonly_fields = ("created_at", "updated_at")

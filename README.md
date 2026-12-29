@@ -27,19 +27,27 @@ Coderr Backend is a Django REST API for a marketplace where business users publi
    python -m pip install -r requirements.txt
    ```
 
-4. Create the local database tables:
+4. Create your local environment file from the example:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Set a unique `DJANGO_SECRET_KEY` in `.env`. The `.env` file is ignored by Git. Set `DJANGO_DEBUG=False` outside local development.
+
+5. Create the local database tables:
 
    ```bash
    python manage.py migrate
    ```
 
-5. Start the development server:
+6. Start the development server:
 
    ```bash
    python manage.py runserver
    ```
 
-6. Create an administrator account when needed:
+7. Create an administrator account when needed:
 
    ```bash
    python manage.py createsuperuser
