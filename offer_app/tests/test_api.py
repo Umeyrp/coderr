@@ -47,7 +47,6 @@ class APITestCaseHappy(APITestCase):
         url = reverse("offer-list-create")
         data = {
             "title": "Grafikdesign-Paket",
-            "image": "",
             "description": "Ein umfassendes Grafikdesign-Paket für Unternehmen.",
             "details": [
                 {
