@@ -13,9 +13,12 @@ User = get_user_model()
 
 
 class BaseInfoView(APIView):
+    """Expose public aggregate statistics used by the frontend landing page."""
+
     permission_classes = [AllowAny]
 
     def get(self, request, *args, **kwargs):
+        """Return marketplace totals and the average review rating."""
         review_count = Review.objects.count()
         average_rating = round(
             Review.objects.aggregate(average=Avg("rating"))["average"] or 0,
