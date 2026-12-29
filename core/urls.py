@@ -21,6 +21,8 @@ from order_app.api.views import OrderCompletedCount, OrderInProgressCount
 from offer_app.api.views import OfferDetailRetrieveView
 from .views import BaseInfoView
 from profile_app.api.views import ProfileBusinessList, ProfileCustomerList
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -52,3 +54,5 @@ urlpatterns = [
     path("api/reviews/", include("review_app.api.urls")),
     path("api/base-info/", BaseInfoView.as_view(), name="base-info"),
 ]
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

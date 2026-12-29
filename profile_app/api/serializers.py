@@ -22,6 +22,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "username",
             "first_name",
             "last_name",
+            "file",
             "location",
             "tel",
             "description",
