@@ -46,6 +46,7 @@ class CustomUser(AbstractUser):
     ]
 
     email = models.EmailField(unique=True)
+    # Distinguishes customer permissions from business permissions.
     type = models.CharField(
         choices=USER_TYPE_CHOICES,
     )

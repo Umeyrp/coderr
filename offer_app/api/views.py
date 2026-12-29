@@ -21,6 +21,8 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 
 
 class OfferListCreateView(ListCreateAPIView):
+    """List searchable offers and create offers for business users."""
+
     serializer_class = OfferSerializer
     permission_classes = [IsAuthenticated, IsBusinessUser]
     pagination_class = OfferPagination
@@ -36,6 +38,7 @@ class OfferListCreateView(ListCreateAPIView):
     search_fields = ["title", "description"]
 
     def get_queryset(self):
+        """Load related data and price/delivery aggregates for each offer."""
         return (
             Offer.objects.select_related("user")
             .prefetch_related("details")
@@ -46,19 +49,23 @@ class OfferListCreateView(ListCreateAPIView):
         )
 
     def get_serializer_class(self):
+        """Use the nested write serializer only when creating an offer."""
         if self.request.method == "POST":
             return OfferCreateSerializer
         return OfferSerializer
 
     def perform_create(self, serializer):
+        """Associate the new offer with the authenticated business user."""
         serializer.save(user=self.request.user)
 
 
 class OfferRetrieveUpdateDeleteView(RetrieveUpdateDestroyAPIView):
+    """Retrieve, update, or delete an offer subject to owner permissions."""
     serializer_class = OfferSerializerRetrieve
     permission_classes = [IsAuthenticated, IsOfferOwner]
 
     def get_queryset(self):
+        """Include related details and aggregates used in offer responses."""
         return (
             Offer.objects.select_related("user")
             .prefetch_related("details")
@@ -69,6 +76,7 @@ class OfferRetrieveUpdateDeleteView(RetrieveUpdateDestroyAPIView):
         )
 
     def get_serializer_class(self):
+        """Allow nested detail edits for PATCH requests."""
         if self.request.method == "PATCH":
             return OfferPatchSerializer
 
@@ -76,6 +84,8 @@ class OfferRetrieveUpdateDeleteView(RetrieveUpdateDestroyAPIView):
 
 
 class OfferDetailRetrieveView(RetrieveAPIView):
+    """Return one package detail belonging to an offer."""
+
     queryset = OfferDetail.objects.all()
     serializer_class = OfferDetailSerializer
     permission_classes = [IsAuthenticated]

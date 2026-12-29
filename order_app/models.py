@@ -3,8 +3,9 @@ from django.conf import settings
 from offer_app.models import OfferDetail
 
 
-# Create your models here.
 class Order(models.Model):
+    """A customer's purchase of one offer package."""
+
     STATUS_CHOICES = [
         ("in_progress", "In progress"),
         ("completed", "Comleted"),
@@ -18,6 +19,7 @@ class Order(models.Model):
     offer_detail = models.ForeignKey(
         OfferDetail, on_delete=models.PROTECT, related_name="orders"
     )
+    # New orders remain active until a business user changes their status.
     status = models.CharField(default="in_progress", choices=STATUS_CHOICES)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

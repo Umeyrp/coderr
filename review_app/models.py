@@ -2,8 +2,9 @@ from django.db import models
 from django.conf import settings
 
 
-# Create your models here.
 class Review(models.Model):
+    """A rating and written review from a customer for a business user."""
+
     business_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

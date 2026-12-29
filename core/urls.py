@@ -25,6 +25,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    # Authentication and user profiles.
     path("admin/", admin.site.urls),
     path("api/", include("auth_app.api.urls")),
     path("api/profile/", include("profile_app.api.urls")),
@@ -34,6 +35,7 @@ urlpatterns = [
     path(
         "api/profiles/customer/", ProfileCustomerList.as_view(), name="profile-customer"
     ),
+    # Marketplace resources and order statistics.
     path("api/offers/", include("offer_app.api.urls")),
     path("api/orders/", include("order_app.api.urls")),
     path(

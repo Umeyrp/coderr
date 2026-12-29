@@ -81,7 +81,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "core.wsgi.application"
 
 
-# Database
+# Database: use SQLite for a simple local development setup.
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
@@ -131,7 +131,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 
-# Email
+# Email: print outgoing messages in the development console.
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 MAILERS = {
@@ -140,6 +140,7 @@ MAILERS = {
     },
 }
 
+# API defaults: token authentication and authenticated access unless a view opts out.
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",

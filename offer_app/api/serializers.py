@@ -8,6 +8,8 @@ User = get_user_model()
 
 
 class OfferDetailSerializer(serializers.ModelSerializer):
+    """Serialize the editable fields of a single offer package."""
+
     class Meta:
         model = OfferDetail
         fields = [
@@ -22,6 +24,8 @@ class OfferDetailSerializer(serializers.ModelSerializer):
 
 
 class OfferDetailSerializerUrl(serializers.ModelSerializer):
+    """Represent an offer package by its relative API path."""
+
     url = serializers.SerializerMethodField()
 
     class Meta:
@@ -33,6 +37,8 @@ class OfferDetailSerializerUrl(serializers.ModelSerializer):
 
 
 class OfferDetailSerializerUrlRetrieve(serializers.ModelSerializer):
+    """Represent an offer package by an absolute API URL."""
+
     url = serializers.SerializerMethodField()
 
     class Meta:
@@ -45,6 +51,8 @@ class OfferDetailSerializerUrlRetrieve(serializers.ModelSerializer):
 
 
 class UserDetailSerializer(serializers.ModelSerializer):
+    """Expose the public name fields for an offer's owner."""
+
     username = serializers.CharField(source="user", read_only=True)
 
     class Meta:
@@ -53,6 +61,8 @@ class UserDetailSerializer(serializers.ModelSerializer):
 
 
 class OfferSerializer(serializers.ModelSerializer):
+    """Serialize offers for list responses, including related summaries."""
+
     details = OfferDetailSerializerUrl(many=True)
     user = serializers.IntegerField(source="user.id", read_only=True)
     min_price = serializers.IntegerField(read_only=True)
@@ -77,6 +87,8 @@ class OfferSerializer(serializers.ModelSerializer):
 
 
 class OfferPatchSerializer(OfferSerializer):
+    """Update offer fields and any supplied package details."""
+
     details = OfferDetailSerializer(many=True, required=False)
 
     class Meta(OfferSerializer.Meta):
@@ -89,6 +101,7 @@ class OfferPatchSerializer(OfferSerializer):
         ]
 
     def update(self, instance, validated_data):
+        """Update supplied details by package type, leaving others untouched."""
         details_data = validated_data.pop("details", [])
 
         instance = super().update(instance, validated_data)
@@ -105,6 +118,8 @@ class OfferPatchSerializer(OfferSerializer):
 
 
 class OfferCreateSerializer(serializers.ModelSerializer):
+    """Create an offer and its required nested package details."""
+
     details = OfferDetailSerializer(many=True)
 
     class Meta(OfferSerializer.Meta):
@@ -117,6 +132,7 @@ class OfferCreateSerializer(serializers.ModelSerializer):
         ]
 
     def create(self, validated_data):
+        """Save the offer first, then attach each validated package to it."""
         details_data = validated_data.pop("details")
         offer = Offer.objects.create(**validated_data)
 
@@ -127,6 +143,8 @@ class OfferCreateSerializer(serializers.ModelSerializer):
 
 
 class OfferSerializerRetrieve(OfferSerializer):
+    """Serialize a single offer with absolute links to its package details."""
+
     details = OfferDetailSerializerUrlRetrieve(many=True, read_only=True)
     user_details = None
 

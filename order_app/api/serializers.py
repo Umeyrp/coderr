@@ -8,6 +8,8 @@ User = get_user_model()
 
 
 class OrderSerializer(serializers.ModelSerializer):
+    """Accept a package ID and expose its order and package information."""
+
     offer_detail_id = serializers.PrimaryKeyRelatedField(
         source="offer_detail", queryset=OfferDetail.objects.all(), write_only=True
     )
@@ -48,6 +50,8 @@ class OrderSerializer(serializers.ModelSerializer):
 
 
 class OrderStatusUpdateSerializer(OrderSerializer):
+    """Use the order representation for status update requests."""
+
     class Meta:
         model = Order
         fields = [

@@ -3,6 +3,8 @@ from django.conf import settings
 
 
 class Offer(models.Model):
+    """A service listing owned by a business account."""
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -19,6 +21,8 @@ class Offer(models.Model):
 
 
 class OfferDetail(models.Model):
+    """A basic, standard, or premium package attached to an offer."""
+
     OFFER_TYPE_CHOICES = [
         ("basic", "Basic"),
         ("standard", "Standard"),

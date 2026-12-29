@@ -6,6 +6,8 @@ User = get_user_model()
 
 
 class ReviewSerializer(serializers.ModelSerializer):
+    """Accept review content and expose reviewer and business identifiers."""
+
     business_user = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.filter(type="business")
     )
@@ -25,5 +27,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 
 class ReviewUpdateSerializer(serializers.ModelSerializer):
+    """Prevent review edits from changing either user association."""
+
     class Meta(ReviewSerializer.Meta):
         read_only_fields = ["reviewer", "business_user"]
