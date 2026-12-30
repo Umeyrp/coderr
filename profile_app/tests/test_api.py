@@ -80,6 +80,18 @@ class APITestCaseHappy(APITestCase):
         )
         self.assertEqual(response.json()["first_name"], data["first_name"])
 
+    def test_profile_get_not_found(self):
+        response = self.client.get(reverse("profile", kwargs={"pk": 999}))
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_profile_patch_not_found(self):
+        response = self.client.patch(reverse("profile", kwargs={"pk": 999}), {"first_name": "Test"})
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_profile_patch_invalid_email(self):
+        response = self.client.patch(reverse("profile", kwargs={"pk": self.user.id}), {"email": "not-an-email"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_profile_business_get(self):
         url = reverse("profile-business")
 
@@ -116,8 +128,16 @@ class APITestCaseHappy(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.json()[0]["type"], "customer")
 
+    def test_profile_business_get_unauthorized(self):
+        response = APIClient().get(reverse("profile-business"))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
 
 class APITestCaseUnhappy(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="testuser", password="Testpassword", email="test@web.de", type="customer")
+        Profile.objects.create(user=self.user)
+
     def test_registration_bad_request(self):
         data = {
             "username": "badUser",
@@ -157,14 +177,16 @@ class APITestCaseUnhappy(APITestCase):
 
     def test_profile_patch_unauthorized(self):
         user = User.objects.create_user(
-            username="testuser",
+            username="profile-owner",
             password="Testpassword",
-            email="test@web.de",
+            email="profile-owner@web.de",
+            type="customer",
         )
         user2 = User.objects.create_user(
-            username="testuser2",
+            username="profile-other",
             password="Testpassword",
-            email="test2@web.de",
+            email="profile-other@web.de",
+            type="customer",
         )
         token = Token.objects.create(user=user)
         client = APIClient()
@@ -176,3 +198,11 @@ class APITestCaseUnhappy(APITestCase):
         data = {"first_name": "test"}
         response = client.patch(url, data)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_profile_get_unauthenticated(self):
+        response = APIClient().get(reverse("profile", kwargs={"pk": self.user.id}))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_profile_patch_unauthenticated(self):
+        response = APIClient().patch(reverse("profile", kwargs={"pk": self.user.id}), {"first_name": "Test"})
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

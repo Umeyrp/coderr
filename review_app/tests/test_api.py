@@ -189,6 +189,15 @@ class ReviewAPITestCaseUnhappy(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_review_delete_unauthenticated(self):
+        response = self.client.delete(reverse("review-update-delete", kwargs={"pk": self.review.id}))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_review_delete_not_found(self):
+        self.authenticate(self.customer_user)
+        response = self.client.delete(reverse("review-update-delete", kwargs={"pk": 999}))
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
 
 class BaseInfoAPITestCase(APITestCase):
     def test_base_info_returns_aggregated_data(self):

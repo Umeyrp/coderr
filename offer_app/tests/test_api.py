@@ -156,13 +156,13 @@ class APITestCaseUnhappy(APITestCase):
             offer_type="basic",
         )
 
-    def test_offer_list_unauthenticated(self):
+    def test_offer_list_is_public(self):
         self.client.credentials()
 
         url = reverse("offer-list-create")
         response = self.client.get(url)
 
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_offer_create_unauthenticated(self):
         self.client.credentials()
@@ -171,6 +171,16 @@ class APITestCaseUnhappy(APITestCase):
         response = self.client.post(url, {}, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_offer_create_forbidden_for_customer(self):
+        customer = User.objects.create_user(username="customer", email="customer@test.de", password="pass", type="customer")
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + Token.objects.create(user=customer).key)
+        response = self.client.post(reverse("offer-list-create"), {}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_offer_create_invalid_data(self):
+        response = self.client.post(reverse("offer-list-create"), {"title": ""}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_offer_retrieve_not_found(self):
         url = reverse("offer-retrieve-update-delete", kwargs={"pk": 999})
@@ -207,6 +217,25 @@ class APITestCaseUnhappy(APITestCase):
         response = self.client.patch(url, {"title": ""}, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_offer_delete(self):
+        response = self.client.delete(reverse("offer-retrieve-update-delete", kwargs={"pk": self.offer.id}))
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Offer.objects.filter(pk=self.offer.pk).exists())
+
+    def test_offer_delete_unauthenticated(self):
+        self.client.credentials()
+        response = self.client.delete(reverse("offer-retrieve-update-delete", kwargs={"pk": self.offer.id}))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_offer_delete_forbidden_for_non_owner(self):
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + Token.objects.create(user=self.other_user).key)
+        response = self.client.delete(reverse("offer-retrieve-update-delete", kwargs={"pk": self.offer.id}))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_offer_delete_not_found(self):
+        response = self.client.delete(reverse("offer-retrieve-update-delete", kwargs={"pk": 999}))
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_offerdetail_retrieve_unauthenticated(self):
         self.client.credentials()
