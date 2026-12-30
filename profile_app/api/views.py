@@ -24,7 +24,7 @@ class ProfileBusinessList(ListAPIView):
     """List profiles belonging to business users."""
 
     queryset = Profile.objects.select_related("user", "file").filter(
-        user__type="customer"
+        user__type="business"
     )
     serializer_class = ProfileBusinessTypeListSerializer
     permission_classes = [IsAuthenticated]
