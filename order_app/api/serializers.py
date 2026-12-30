@@ -14,9 +14,7 @@ class OrderSerializer(serializers.ModelSerializer):
         source="offer_detail", queryset=OfferDetail.objects.all(), write_only=True
     )
     customer_user = serializers.IntegerField(source="customer_user.id", read_only=True)
-    business_user = serializers.IntegerField(
-        source="offer_detail.offer.user.id", read_only=True
-    )
+    business_user = serializers.IntegerField(source="business_user.id", read_only=True)
     title = serializers.CharField(source="offer_detail.title", read_only=True)
     revisions = serializers.IntegerField(
         source="offer_detail.revisions", read_only=True

@@ -5,14 +5,20 @@ from review_app.models import Review
 from .serializers import ReviewSerializer, ReviewUpdateSerializer
 from rest_framework.mixins import DestroyModelMixin, UpdateModelMixin
 from rest_framework.generics import GenericAPIView
+from rest_framework.filters import OrderingFilter
+from django_filters.rest_framework import DjangoFilterBackend
 
 
 class ReviewListCreateView(ListCreateAPIView):
     """List reviews and let customers submit new reviews."""
 
-    queryset = Review.objects.all()
+    queryset = Review.objects.select_related("business_user", "reviewer")
     serializer_class = ReviewSerializer
     permission_classes = [IsAuthenticated, IsCustomerUser]
+    filter_backends = [DjangoFilterBackend, OrderingFilter]
+    filterset_fields = ["business_user__id", "reviewer__id"]
+
+    ordering_fields = ["updated_at", "rating"]
 
     def perform_create(self, serializer):
         """Set the reviewer from the authenticated request."""

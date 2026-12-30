@@ -1,22 +1,38 @@
 from rest_framework import serializers
-from profile_app.models import Profile
-from rest_framework.exceptions import PermissionDenied
+from profile_app.models import Profile, ProfilePicture
 
 
 class ProfileSerializer(serializers.ModelSerializer):
     """Serialize editable profile fields and read-only account metadata."""
 
     user = serializers.IntegerField(source="user.id", read_only=True)
+    file = serializers.FileField(source="file.file", required=False, allow_null=True)
     username = serializers.CharField(source="user.username", read_only=True)
     type = serializers.CharField(source="user.type", read_only=True)
-    email = serializers.EmailField(source="user.email", read_only=True)
+    email = serializers.EmailField(source="user.email")
     created_at = serializers.DateTimeField(source="user.date_joined", read_only=True)
 
-    def validate(self, attrs):
-        """Prevent a user from changing another user's profile."""
-        if self.context["request"].user != self.instance.user:
-            raise PermissionDenied("You can only edit your own profile.")
-        return attrs
+    def update(self, instance, validated_data):
+        user_data = validated_data.pop("user", {})
+        file_data = validated_data.pop("file", {})
+
+        if "email" in user_data:
+            instance.user.email = user_data["email"]
+            instance.user.save()
+
+        if "file" in file_data:
+            if instance.file:
+                picture = instance.file
+            else:
+                picture = ProfilePicture.objects.create()
+                instance.file = picture
+
+            picture.file = file_data["file"]
+            picture.save()
+            instance.file = picture
+
+        instance.save()
+        return super().update(instance, validated_data)
 
     class Meta:
         model = Profile
@@ -36,7 +52,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         ]
 
 
-class ProfileUserTypeListSerializer(ProfileSerializer):
+class ProfileBusinessTypeListSerializer(ProfileSerializer):
     """Expose the public profile fields used in user directory lists."""
 
     class Meta(ProfileSerializer.Meta):
@@ -45,9 +61,29 @@ class ProfileUserTypeListSerializer(ProfileSerializer):
             "username",
             "first_name",
             "last_name",
+            "file",
             "location",
             "tel",
             "description",
             "working_hours",
+            "type",
+        ]
+
+
+class ProfileCustomerTypeListSerializer(ProfileSerializer):
+    """Expose the public profile fields used in user directory lists."""
+
+    uploaded_at = serializers.DateTimeField(
+        source="file.uploaded_at", read_only=True, allow_null=True
+    )
+
+    class Meta(ProfileSerializer.Meta):
+        fields = [
+            "user",
+            "username",
+            "first_name",
+            "last_name",
+            "file",
+            "uploaded_at",
             "type",
         ]

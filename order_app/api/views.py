@@ -6,24 +6,36 @@ from .serializers import OrderSerializer, OrderStatusUpdateSerializer
 from rest_framework.filters import OrderingFilter, SearchFilter
 from .permissions import IsCustomerUser, IsBusinessUser
 from rest_framework.response import Response
+from offer_app.models import OfferDetail
 
 
 class OrderListCreateView(ListCreateAPIView):
     """List orders and let customer accounts create new orders."""
 
-    queryset = Order.objects.all()
+    queryset = Order.objects.select_related(
+        "business_user", "customer_user", "offer_detail"
+    )
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated, IsCustomerUser]
 
     def perform_create(self, serializer):
         """Set the customer from the authenticated request, not the payload."""
-        serializer.save(customer_user=self.request.user)
+        offer_detail = OfferDetail.objects.get(
+            id=self.request.data.get("offer_detail_id")
+        )
+
+        serializer.save(
+            customer_user=self.request.user,
+            business_user=offer_detail.offer.user,
+        )
 
 
 class OrderUpdateView(UpdateAPIView):
     """Update an order using the business user's status update serializer."""
 
-    queryset = Order.objects.all()
+    queryset = Order.objects.select_related(
+        "business_user", "customer_user", "offer_detail"
+    )
     serializer_class = OrderStatusUpdateSerializer
     permission_classes = [IsAuthenticated, IsBusinessUser]
 
@@ -31,13 +43,15 @@ class OrderUpdateView(UpdateAPIView):
 class OrderInProgressCount(APIView):
     """Return the number of in-progress orders for a business user."""
 
-    queryset = Order.objects.all()
+    queryset = Order.objects.select_related(
+        "business_user", "customer_user", "offer_detail"
+    )
     permission_classes = [IsAuthenticated]
 
     def get(self, request, *args, **kwargs):
         """Count orders whose offer belongs to the requested business user."""
         count = Order.objects.filter(
-            offer_detail__offer__user_id=kwargs["business_user_id"],
+            business_user__id=kwargs["business_user_id"],
             status="in_progress",
         ).count()
         return Response({"order_count": count})
@@ -46,13 +60,15 @@ class OrderInProgressCount(APIView):
 class OrderCompletedCount(APIView):
     """Return the number of completed orders for a business user."""
 
-    queryset = Order.objects.all()
+    queryset = Order.objects.select_related(
+        "business_user", "customer_user", "offer_detail"
+    )
     permission_classes = [IsAuthenticated]
 
     def get(self, request, *args, **kwargs):
         """Count completed orders whose offer belongs to the requested user."""
         count = Order.objects.filter(
-            offer_detail__offer__user_id=kwargs["business_user_id"],
+            business_user__id=kwargs["business_user_id"],
             status="completed",
         ).count()
         return Response({"completed_order_count": count})

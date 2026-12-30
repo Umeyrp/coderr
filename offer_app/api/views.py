@@ -3,7 +3,7 @@ from rest_framework.generics import (
     RetrieveUpdateDestroyAPIView,
     RetrieveAPIView,
 )
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from .permissions import IsBusinessUser, IsOfferOwner
 from offer_app.models import Offer, OfferDetail
 from .serializers import (
@@ -24,7 +24,6 @@ class OfferListCreateView(ListCreateAPIView):
     """List searchable offers and create offers for business users."""
 
     serializer_class = OfferSerializer
-    permission_classes = [IsAuthenticated, IsBusinessUser]
     pagination_class = OfferPagination
 
     filter_backends = [
@@ -36,6 +35,12 @@ class OfferListCreateView(ListCreateAPIView):
 
     ordering_fields = ["updated_at", "min_price"]
     search_fields = ["title", "description"]
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsAuthenticated(), IsBusinessUser()]
+
+        return [AllowAny()]
 
     def get_queryset(self):
         """Load related data and price/delivery aggregates for each offer."""
@@ -61,6 +66,7 @@ class OfferListCreateView(ListCreateAPIView):
 
 class OfferRetrieveUpdateDeleteView(RetrieveUpdateDestroyAPIView):
     """Retrieve, update, or delete an offer subject to owner permissions."""
+
     serializer_class = OfferSerializerRetrieve
     permission_classes = [IsAuthenticated, IsOfferOwner]
 

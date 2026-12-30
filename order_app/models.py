@@ -11,13 +11,19 @@ class Order(models.Model):
         ("completed", "Comleted"),
         ("cancelled", "Cancelled"),
     ]
+    business_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="offer_orders",
+    )
+
     customer_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="orders",
     )
     offer_detail = models.ForeignKey(
-        OfferDetail, on_delete=models.PROTECT, related_name="orders"
+        OfferDetail, on_delete=models.CASCADE, related_name="orders"
     )
     # New orders remain active until a business user changes their status.
     status = models.CharField(default="in_progress", choices=STATUS_CHOICES)

@@ -11,7 +11,9 @@ class Offer(models.Model):
         related_name="offers",
     )
     title = models.CharField(max_length=255)
-    image = models.FileField(upload_to="offer_pictures/", blank=True, default="")
+    image = models.FileField(
+        upload_to="offer_pictures/", null=True, blank=True, default=""
+    )
     description = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
