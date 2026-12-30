@@ -2,10 +2,10 @@ from rest_framework.permissions import BasePermission
 
 
 class IsOwnProfile(BasePermission):
-    """Restrict offer modifications to the user who created the offer."""
+    """Allow users to modify only their own profile."""
 
     def has_object_permission(self, request, view, obj):
-        """Check ownership for edits and deletion; allow read access here."""
-        if request.method == "PATCH":
-            return request.user == obj.user
-        return True
+        """Allow safe reads and require ownership for every write method."""
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return True
+        return request.user == obj.user

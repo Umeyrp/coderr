@@ -3,6 +3,8 @@ from django.conf import settings
 
 
 class ProfilePicture(models.Model):
+    """An optional uploaded picture that can be attached to a profile."""
+
     file = models.FileField(
         upload_to="profile_pictures/", null=True, blank=True, default=None
     )

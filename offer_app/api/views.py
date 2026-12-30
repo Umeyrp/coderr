@@ -37,6 +37,7 @@ class OfferListCreateView(ListCreateAPIView):
     search_fields = ["title", "description"]
 
     def get_permissions(self):
+        """Allow public reads and require a business account to create offers."""
         if self.request.method == "POST":
             return [IsAuthenticated(), IsBusinessUser()]
 

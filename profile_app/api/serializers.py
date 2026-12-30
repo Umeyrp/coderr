@@ -3,7 +3,7 @@ from profile_app.models import Profile, ProfilePicture
 
 
 class ProfileSerializer(serializers.ModelSerializer):
-    """Serialize editable profile fields and read-only account metadata."""
+    """Serialize profile fields, writable email, and read-only account metadata."""
 
     user = serializers.IntegerField(source="user.id", read_only=True)
     file = serializers.FileField(source="file.file", required=False, allow_null=True)
@@ -13,6 +13,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     created_at = serializers.DateTimeField(source="user.date_joined", read_only=True)
 
     def update(self, instance, validated_data):
+        """Update profile data, its optional picture, and the linked user's email."""
         user_data = validated_data.pop("user", {})
         file_data = validated_data.pop("file", {})
 
